@@ -1,6 +1,6 @@
 'use client'
 
-import { AlertTriangle, ArrowRight, Boxes, IndianRupee, LineChart, Package } from 'lucide-react'
+import { AlertTriangle, ArrowRight, Boxes, IndianRupee, LineChart, LogOut, Package } from 'lucide-react'
 import Link from 'next/link'
 import { useMemo, useState } from 'react'
 import { DataNotice } from '@/components/app/data-notice'
@@ -10,6 +10,7 @@ import { ProductBars } from '@/components/charts/product-bars'
 import { RevenueChart } from '@/components/charts/revenue-chart'
 import { useBusinessData } from '@/components/providers/data-provider'
 import { useLanguage } from '@/components/providers/language-provider'
+import { createSupabaseBrowserClient } from '@/lib/supabase'
 import {
   filterByRange,
   granularityFor,
@@ -29,6 +30,21 @@ export function DashboardView() {
   const { t } = useLanguage()
   const { sales, inventoryInsights } = useBusinessData()
   const [range, setRange] = useState<DateRange>('90d')
+  const [loggingOut, setLoggingOut] = useState(false)
+
+  async function handleLogout() {
+    setLoggingOut(true)
+    const supabase = createSupabaseBrowserClient()
+    const { error } = await supabase.auth.signOut()
+
+    if (error) {
+      setLoggingOut(false)
+      alert(error.message)
+      return
+    }
+
+    window.location.assign('/login')
+  }
 
   const data = useMemo(() => {
     const rows = filterByRange(sales.rows, range)
@@ -66,7 +82,24 @@ export function DashboardView() {
 
   return (
     <>
-      <PageHeader title={t('dash.title')} subtitle={t('dash.subtitle')} actions={<RangeSelect value={range} onChange={setRange} />} />
+      <PageHeader
+        title={t('dash.title')}
+        subtitle={t('dash.subtitle')}
+        actions={
+          <div className="flex flex-wrap items-center gap-2">
+            <RangeSelect value={range} onChange={setRange} />
+            <button
+              type="button"
+              onClick={handleLogout}
+              disabled={loggingOut}
+              className="inline-flex h-9 items-center gap-2 rounded-lg border border-border px-3 text-sm font-medium text-foreground transition-colors hover:bg-secondary disabled:opacity-60"
+            >
+              <LogOut className="size-4" />
+              {loggingOut ? 'Logging out...' : 'Log out'}
+            </button>
+          </div>
+        }
+      />
       <DataNotice />
 
       {sales.rows.length === 0 ? (
