@@ -3,7 +3,6 @@
 import { AlertTriangle, ArrowRight, Boxes, IndianRupee, LineChart, LogOut, Package } from 'lucide-react'
 import Link from 'next/link'
 import { useMemo, useState } from 'react'
-import { DataNotice } from '@/components/app/data-notice'
 import { EmptyState, InsightList, PageHeader, Panel, StatCard } from '@/components/app/primitives'
 import { RangeSelect } from '@/components/app/range-select'
 import { ProductBars } from '@/components/charts/product-bars'
@@ -100,8 +99,6 @@ export function DashboardView() {
           </div>
         }
       />
-      <DataNotice />
-
       {sales.rows.length === 0 ? (
         <EmptyState
           icon={<LineChart className="size-5" />}

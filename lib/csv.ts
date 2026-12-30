@@ -87,6 +87,10 @@ async function readCsv(file: File): Promise<{ headers: string[]; rows: RawRow[] 
     skipEmptyLines: 'greedy',
     transformHeader: normaliseHeader,
   })
+  if (parsed.errors.length) {
+    const first = parsed.errors[0]
+    return { error: `CSV formatting issue near row ${first.row == null ? 'unknown' : first.row + 2}: ${first.message}` }
+  }
   const headers = parsed.meta.fields ?? []
   if (headers.length === 0 || parsed.data.length === 0) {
     return { error: 'No rows found. Make sure the first row contains column headers.' }
@@ -184,21 +188,27 @@ export async function parseInventoryCsv(file: File): Promise<ParseResult<Invento
   }
 
   const out: InventoryRow[] = []
+  const seenProducts = new Set<string>()
   let skipped = 0
   for (const raw of rows) {
     const product = raw[col.product!]?.trim()
     const stock = toNumber(raw[col.stock!])
     const reorderLevel = toNumber(raw[col.reorderLevel!])
-    if (!product || !Number.isFinite(stock) || !Number.isFinite(reorderLevel) || reorderLevel < 0) {
+    if (!product || !Number.isFinite(stock) || !Number.isFinite(reorderLevel) || stock < 0 || reorderLevel < 0) {
       skipped++
       continue
     }
+    const productKey = product.trim().toLocaleLowerCase()
+    if (seenProducts.has(productKey)) {
+      return { ok: false, error: `Duplicate inventory product found: ${product}. Keep one row per product because inventory is stored by unique product name.` }
+    }
+    seenProducts.add(productKey)
     const sold = col.unitsSold30d ? toNumber(raw[col.unitsSold30d]) : NaN
     const lead = col.leadTimeDays ? toNumber(raw[col.leadTimeDays]) : NaN
     out.push({
       product: product.slice(0, 120),
       category: (col.category ? raw[col.category]?.trim() : '') || 'Uncategorised',
-      stock: Math.max(0, stock),
+      stock,
       reorderLevel,
       unitsSold30d: Number.isFinite(sold) && sold >= 0 ? sold : null,
       leadTimeDays: Number.isFinite(lead) && lead > 0 && lead <= 180 ? lead : 7,

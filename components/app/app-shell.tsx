@@ -6,6 +6,7 @@ import { usePathname } from 'next/navigation'
 import { useEffect, useState } from 'react'
 import { LanguageSwitch } from '@/components/brand/language-switch'
 import { Logo } from '@/components/brand/logo'
+import { DataNotice } from '@/components/app/data-notice'
 import { useLanguage } from '@/components/providers/language-provider'
 import type { TranslationKey } from '@/lib/i18n'
 import { cn } from '@/lib/utils'
@@ -122,7 +123,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       )}
 
       <main key={pathname} className="min-w-0 flex-1 px-4 py-6 sm:px-6 lg:px-10 lg:py-10">
-        <div className="mx-auto flex max-w-6xl flex-col gap-6">{children}</div>
+        <div className="mx-auto flex max-w-6xl flex-col gap-6"><DataNotice />{children}</div>
       </main>
     </div>
   )
