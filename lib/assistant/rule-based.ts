@@ -46,7 +46,7 @@ function noData(lang: Lang): AssistantReply {
 }
 
 function stockLine(i: InventoryInsight, lang: Lang) {
-  const days = i.daysOfCover != null ? Math.floor(i.daysOfCover) : null
+  const days = i.daysOfCover != null ? Math.round(i.daysOfCover * 10) / 10 : null
   if (lang === 'hi') {
     const state = i.status === 'out' ? 'स्टॉक ख़त्म' : `${formatNumber(i.stock)} बचे${days != null ? ` (~${days} दिन)` : ''}`
     return `${i.product}: ${state} — ${formatNumber(i.suggestedReorder)} यूनिट मँगाएँ`
@@ -128,8 +128,8 @@ function slowMoving(ctx: AssistantContext): AssistantReply {
         : `${slow.length} product(s) are slow-moving. A small discount or combo offer could free up cash and shelf space:`,
     bullets: slow.map((i) =>
       lang === 'hi'
-        ? `${i.product}: ${formatNumber(i.stock)} स्टॉक, 30 दिनों में ${formatNumber(i.resolvedUnitsSold30d ?? 0)} बिके${i.daysOfCover ? ` (~${Math.floor(i.daysOfCover)} दिन का स्टॉक)` : ''}`
-        : `${i.product}: ${formatNumber(i.stock)} in stock, ${formatNumber(i.resolvedUnitsSold30d ?? 0)} sold in 30 days${i.daysOfCover ? ` (~${Math.floor(i.daysOfCover)} days of stock)` : ''}`,
+        ? `${i.product}: ${formatNumber(i.stock)} स्टॉक, 30 दिनों में ${formatNumber(i.resolvedUnitsSold30d ?? 0)} बिके${i.daysOfCover ? ` (~${Math.round(i.daysOfCover * 10) / 10} दिन का स्टॉक)` : ''}`
+        : `${i.product}: ${formatNumber(i.stock)} in stock, ${formatNumber(i.resolvedUnitsSold30d ?? 0)} sold in 30 days${i.daysOfCover ? ` (~${Math.round(i.daysOfCover * 10) / 10} days of stock)` : ''}`,
     ),
   }
 }
@@ -289,8 +289,8 @@ function productReport(name: string, ctx: AssistantContext): AssistantReply {
     }[lang][inv.status]
     bullets.push(
       lang === 'hi'
-        ? `स्टॉक: ${formatNumber(inv.stock)} (${statusText})${inv.daysOfCover != null ? `, ~${Math.floor(inv.daysOfCover)} दिन चलेगा` : ''}`
-        : `Stock: ${formatNumber(inv.stock)} (${statusText})${inv.daysOfCover != null ? `, lasts ~${Math.floor(inv.daysOfCover)} days` : ''}`,
+        ? `स्टॉक: ${formatNumber(inv.stock)} (${statusText})${inv.daysOfCover != null ? `, ~${Math.round(inv.daysOfCover * 10) / 10} दिन चलेगा` : ''}`
+        : `Stock: ${formatNumber(inv.stock)} (${statusText})${inv.daysOfCover != null ? `, lasts ~${Math.round(inv.daysOfCover * 10) / 10} days` : ''}`,
     )
     if (inv.suggestedReorder > 0) {
       bullets.push(lang === 'hi' ? `सुझाव: ${formatNumber(inv.suggestedReorder)} यूनिट मँगाएँ` : `Suggestion: reorder ${formatNumber(inv.suggestedReorder)} units`)

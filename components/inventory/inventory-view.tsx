@@ -177,7 +177,7 @@ function InventoryRowView({ row, statusLabel }: { row: InventoryInsight; statusL
         )}
       </td>
       <td className="tabular px-3 py-3 text-right font-mono">
-        {row.stock <= 0 ? '0' : row.daysOfCover != null ? t('inv.days', { n: Math.floor(row.daysOfCover) }) : '—'}
+        {row.stock <= 0 ? '0' : row.daysOfCover != null ? t('inv.days', { n: Math.round(row.daysOfCover * 10) / 10 }) : '—'}
       </td>
       <td className="px-3 py-3">
         <StatusPill status={row.status} label={statusLabel} />
