@@ -21,7 +21,7 @@ whose ID matches `user_id`.
 
 ## Important current status
 
-The migrations create the tables and atomic per-user sync functions used by the app. Authenticated sales and inventory data is now loaded from and saved to Supabase, with Row Level Security enabled. Sample data is shown when a table has no uploaded rows. Use fictional/sample data while testing; do not upload real customer records without the business owner’s permission.
+The migrations create the tables and atomic per-user sync functions used by the app. Authenticated sales and inventory data is now loaded from and saved to Supabase, with Row Level Security enabled. When a signed-in account has an empty sales or inventory table, the app automatically saves the built-in fictional demo dataset to that empty table. This makes the demo workspace persist across refreshes and lets you verify cloud sync in Table Editor. Uploading a CSV replaces that user’s corresponding dataset. Resetting a dataset restores the demo dataset. Use fictional/sample data while testing; do not upload real customer records without the business owner’s permission.
 
 ## Authentication (added)
 
@@ -40,4 +40,4 @@ NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=YOUR_PUBLISHABLE_KEY
 5. Restart the dev server after changing environment variables. In Vercel, add the same two variables under **Project → Settings → Environment Variables**, then redeploy.
 6. Visit `/login`, create an account, and confirm your email if Supabase email confirmation is enabled.
 
-Only use the publishable key in the browser. Never expose a service-role or secret key. Authentication is wired. Workspace pages currently use a client-side session guard; this is a usability gate, not a substitute for server-side authorization. Sales and inventory CSV data syncs to Supabase using the signed-in user session, atomic replacement functions, and the RLS policies above. If you already ran the first migration, run only the second migration now. The workspace still uses a client-side route guard; do not treat it as server-side authorization.
+Only use the publishable key in the browser. Never expose a service-role or secret key. Authentication is wired. Workspace pages currently use a client-side session guard; this is a usability gate, not a substitute for server-side authorization. Sales and inventory data (including the built-in demo data) syncs to Supabase using the signed-in user session, atomic replacement functions, and the RLS policies above. The app shows a cloud-sync status in the workspace; if it reports an error, inspect the browser console and verify that both migrations were run. If you already ran the first migration, run only the second migration now. The workspace still uses a client-side route guard; do not treat it as server-side authorization.

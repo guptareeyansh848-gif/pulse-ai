@@ -73,19 +73,22 @@ export function DataProvider({ children }: { children: React.ReactNode }) {
   }, [authLoading, configured, user])
 
   useEffect(() => {
-    if (!activeUser || loadedFor !== activeUser || syncStatus === 'error') return
+    if (!activeUser || loadedFor !== activeUser) return
     const timer = window.setTimeout(async () => {
       setSyncStatus('syncing'); setSyncError(null)
       try {
         const supabase = createSupabaseBrowserClient()
         // Each RPC replaces one dataset inside a single database transaction.
-        const salesPayload = sales.source === 'upload' ? sales.rows.map((r) => ({
+        // Persist the visible dataset regardless of whether it is a user CSV or
+        // the built-in demo. This seeds empty accounts with demo rows, so the
+        // sample workspace survives refreshes and can be inspected in Supabase.
+        const salesPayload = sales.rows.map((r) => ({
           sale_date: r.date, product: r.product, category: r.category, units: r.units, unit_price: r.unitPrice, revenue: r.revenue,
-        })) : []
-        const inventoryPayload = inventory.source === 'upload' ? inventory.rows.map((r) => ({
+        }))
+        const inventoryPayload = inventory.rows.map((r) => ({
           product: r.product, category: r.category, stock: r.stock, reorder_level: r.reorderLevel,
           units_sold_30d: r.unitsSold30d, lead_time_days: r.leadTimeDays,
-        })) : []
+        }))
         const [salesSave, inventorySave] = await Promise.all([
           supabase.rpc('replace_sales_rows', { p_rows: salesPayload }),
           supabase.rpc('replace_inventory_items', { p_rows: inventoryPayload }),
