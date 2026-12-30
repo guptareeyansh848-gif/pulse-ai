@@ -10,9 +10,10 @@ key from Supabase Project Settings → API Keys. Do not commit `.env.local`.
 
 ## 2. Create the database tables
 
-In Supabase Dashboard → SQL Editor → New query, paste and run the contents of:
+In Supabase Dashboard → SQL Editor → New query, paste and run both migration files in date order:
 
-`supabase/migrations/202612290001_initial_schema.sql`
+- `supabase/migrations/202612290001_initial_schema.sql`
+- `supabase/migrations/202612300002_atomic_dataset_sync.sql`
 
 The migration creates `sales_rows` and `inventory_items`, indexes them, enables
 Row Level Security, and restricts all table access to the authenticated user
@@ -20,12 +21,7 @@ whose ID matches `user_id`.
 
 ## Important current status
 
-The existing PULSE AI interface does not yet include sign-in/sign-up. The
-migration and client helper are the secure backend foundation, not a claim that
-CSV uploads already sync to the cloud. Do not disable RLS or add public access
-policies to make uploads work. The next implementation step is authentication,
-then wiring CSV import/reset to authenticated per-user database operations.
-Use fictional/sample data while testing; don't upload real customer records yet.
+The migrations create the tables and atomic per-user sync functions used by the app. Authenticated sales and inventory data is now loaded from and saved to Supabase, with Row Level Security enabled. Sample data is shown when a table has no uploaded rows. Use fictional/sample data while testing; do not upload real customer records without the business owner’s permission.
 
 ## Authentication (added)
 
@@ -44,4 +40,4 @@ NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=YOUR_PUBLISHABLE_KEY
 5. Restart the dev server after changing environment variables. In Vercel, add the same two variables under **Project → Settings → Environment Variables**, then redeploy.
 6. Visit `/login`, create an account, and confirm your email if Supabase email confirmation is enabled.
 
-Only use the publishable key in the browser. Never expose a service-role or secret key. Authentication is now wired, but sales and inventory CSV data are not yet saved to Supabase; that is the next milestone. Keep using sample data until per-user data sync and access checks are complete.
+Only use the publishable key in the browser. Never expose a service-role or secret key. Authentication is wired. Workspace pages currently use a client-side session guard; this is a usability gate, not a substitute for server-side authorization. Sales and inventory CSV data syncs to Supabase using the signed-in user session, atomic replacement functions, and the RLS policies above. If you already ran the first migration, run only the second migration now. The workspace still uses a client-side route guard; do not treat it as server-side authorization.
